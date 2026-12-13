@@ -78,7 +78,7 @@ data/
         └── surface_map_file_freebase_complete_all_mention
 ```
 
-We use [princeton-nlp/unsup-simcse-roberta-large](https://huggingface.co/princeton-nlp/unsup-simcse-roberta-large) as the SimCSE checkpoint.
+We use [princeton-nlp/unsup-simcse-roberta-large](https://huggingface.co/princeton-nlp/unsup-simcse-roberta-large) to compute semantic similarity.
 
 ## Prepare data
 
