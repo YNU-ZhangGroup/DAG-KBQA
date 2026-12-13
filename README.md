@@ -2,17 +2,13 @@
 
 Official code for **DAG-KBQA: Generating and Retrieving Logical Forms for Knowledge Base Question Answering via Directed Acyclic Graph Topology**. Accepted at **AAAI 2027**.
 
-Xiaopeng Li, Kunpeng Du, Jishu Wang, Yuhang Zheng, Shaoheng Xie, and Xuan Zhang.
-
-The paper has been submitted to arXiv and is awaiting moderation. The appendix is available below.
-
-**[Appendix](Appendix/appendix.pdf)**
+The paper has been submitted to arXiv and is awaiting moderation. The appendix is available: **[Appendix](Appendix/appendix.pdf)**.
 
 ## Overview
 
 DAG-KBQA uses logical-form (LF) topology in two stages:
 
-1. **DAG-Guided LF Generation** jointly learns source node identification and LF structure construction. Cascade beam search ranks candidate LFs using the combined scores of both stages.
+1. **DAG-Guided LF Generation** decomposes LF generation into two stages: source node identification and LF structure construction.
 2. **DAG-Guided LF Retrieval** grounds entities and relations against Freebase. Its Topological Relation Retrieval follows LF execution dependencies and grounds relations using local one-hop neighborhoods.
 
 ![Overview of DAG-KBQA](figures/framework.png)
@@ -82,7 +78,7 @@ data/
         └── surface_map_file_freebase_complete_all_mention
 ```
 
-For relation retrieval, we use [princeton-nlp/unsup-simcse-roberta-large](https://huggingface.co/princeton-nlp/unsup-simcse-roberta-large) from Hugging Face.
+We use [princeton-nlp/unsup-simcse-roberta-large](https://huggingface.co/princeton-nlp/unsup-simcse-roberta-large) as the SimCSE checkpoint.
 
 ## Prepare data
 
@@ -157,7 +153,6 @@ python process_NQ_merge_source_LF.py \
 ### WebQSP / Llama-2-7B
 
 ```bash
-mkdir -p logs
 CUDA_VISIBLE_DEVICES=0 nohup python -u LLMs/LLaMA/src/train_bash.py \
   --stage sft \
   --model_name_or_path ../LLMs/Llama-2-7b-hf \
@@ -177,15 +172,14 @@ CUDA_VISIBLE_DEVICES=0 nohup python -u LLMs/LLaMA/src/train_bash.py \
   --num_train_epochs 35 \
   --plot_loss \
   --fp16 \
-  > logs/webqsp_train.log 2>&1 &
+  > webqsp_train.log 2>&1 &
 
-tail -f logs/webqsp_train.log
+tail -f webqsp_train.log
 ```
 
 ### CWQ / Llama-2-13B
 
 ```bash
-mkdir -p logs
 CUDA_VISIBLE_DEVICES=1 nohup python -u LLMs/LLaMA/src/train_bash.py \
   --stage sft \
   --model_name_or_path ../LLMs/Llama-2-13b-hf \
@@ -195,19 +189,19 @@ CUDA_VISIBLE_DEVICES=1 nohup python -u LLMs/LLaMA/src/train_bash.py \
   --template llama2 \
   --finetuning_type lora \
   --lora_target all \
-  --output_dir Reading/LLaMA2-13b/CWQ_DAG_SourceNodes_epoch8/checkpoint \
+  --output_dir Reading/LLaMA2-13b/CWQ_DAG_SourceNodes_epoch7/checkpoint \
   --per_device_train_batch_size 4 \
   --gradient_accumulation_steps 4 \
   --lr_scheduler_type cosine \
   --logging_steps 10 \
   --save_steps 1000 \
   --learning_rate 5e-5 \
-  --num_train_epochs 8 \
+  --num_train_epochs 7 \
   --plot_loss \
   --fp16 \
-  > logs/cwq_train.log 2>&1 &
+  > cwq_train.log 2>&1 &
 
-tail -f logs/cwq_train.log
+tail -f cwq_train.log
 ```
 
 ## Generate logical forms
@@ -215,7 +209,6 @@ tail -f logs/cwq_train.log
 ### WebQSP
 
 ```bash
-mkdir -p logs
 CUDA_VISIBLE_DEVICES=0 nohup python -u LLMs/LLaMA/src/beam_output_eva_sourceNodes_pipeline.py \
   --model_name_or_path ../LLMs/Llama-2-7b-hf \
   --dataset_dir LLMs/data \
@@ -224,26 +217,25 @@ CUDA_VISIBLE_DEVICES=0 nohup python -u LLMs/LLaMA/src/beam_output_eva_sourceNode
   --finetuning_type lora \
   --checkpoint_dir Reading/LLaMA2-7b/WebQSP_DAG_SourceNodes_epoch35/checkpoint/checkpoint-12000 \
   --num_beams 8 \
-  > logs/webqsp_generate.log 2>&1 &
+  > webqsp_generate.log 2>&1 &
 
-tail -f logs/webqsp_generate.log
+tail -f webqsp_generate.log
 ```
 
 ### CWQ
 
 ```bash
-mkdir -p logs
 CUDA_VISIBLE_DEVICES=1 nohup python -u LLMs/LLaMA/src/beam_output_eva_sourceNodes_pipeline.py \
   --model_name_or_path ../LLMs/Llama-2-13b-hf \
   --dataset_dir LLMs/data \
   --dataset CWQ_Freebase_NQ_test \
   --template llama2 \
   --finetuning_type lora \
-  --checkpoint_dir Reading/LLaMA2-13b/CWQ_DAG_SourceNodes_epoch8/checkpoint/checkpoint-25000 \
+  --checkpoint_dir Reading/LLaMA2-13b/CWQ_DAG_SourceNodes_epoch7/checkpoint/checkpoint-25000 \
   --num_beams 8 \
-  > logs/cwq_generate.log 2>&1 &
+  > cwq_generate.log 2>&1 &
 
-tail -f logs/cwq_generate.log
+tail -f cwq_generate.log
 ```
 
 ## Convert LF predictions
@@ -259,7 +251,7 @@ python run_generator_final.py \
 
 ```bash
 python run_generator_final.py \
-  --data_file_name Reading/LLaMA2-13b/CWQ_DAG_SourceNodes_epoch8/checkpoint/SourceNodes_25000_evaluation_beam/pipeline_predictions_KxK.jsonl
+  --data_file_name Reading/LLaMA2-13b/CWQ_DAG_SourceNodes_epoch7/checkpoint/SourceNodes_25000_evaluation_beam/pipeline_predictions_KxK.jsonl
 ```
 
 ## Retrieval and evaluation
@@ -267,29 +259,27 @@ python run_generator_final.py \
 ### WebQSP
 
 ```bash
-mkdir -p logs
 CUDA_VISIBLE_DEVICES=0 nohup python -u eval_final_dag.py \
   --dataset WebQSP \
   --split test \
   --pred_file Reading/LLaMA2-7b/WebQSP_DAG_SourceNodes_epoch35/checkpoint/SourceNodes_12000_evaluation_beam/beam_test_top_k_predictions.json \
   --golden_ent \
-  > logs/webqsp_eval.log 2>&1 &
+  > webqsp_eval.log 2>&1 &
 
-tail -f logs/webqsp_eval.log
+tail -f webqsp_eval.log
 ```
 
 ### CWQ
 
 ```bash
-mkdir -p logs
 CUDA_VISIBLE_DEVICES=1 nohup python -u eval_final_dag.py \
   --dataset CWQ \
   --split test \
-  --pred_file Reading/LLaMA2-13b/CWQ_DAG_SourceNodes_epoch8/checkpoint/SourceNodes_25000_evaluation_beam/beam_test_top_k_predictions.json \
+  --pred_file Reading/LLaMA2-13b/CWQ_DAG_SourceNodes_epoch7/checkpoint/SourceNodes_25000_evaluation_beam/beam_test_top_k_predictions.json \
   --golden_ent \
-  > logs/cwq_eval.log 2>&1 &
+  > cwq_eval.log 2>&1 &
 
-tail -f logs/cwq_eval.log
+tail -f cwq_eval.log
 ```
 
 ## Citation
@@ -298,4 +288,4 @@ The citation will be added once the proceedings or arXiv entry is available.
 
 ## Acknowledgements
 
-This repository was developed with reference to [ChatKBQA](https://github.com/LHRLAB/ChatKBQA) and [AMAR](https://github.com/Applied-Machine-Learning-Lab/AMAR). We thank their authors for their excellent work and open-source contributions.
+This repository was developed with reference to [ChatKBQA](https://github.com/LHRLAB/ChatKBQA) and [AMAR](https://github.com/Applied-Machine-Learning-Lab/AMAR). Thanks for their excellent work and open-source contributions.
