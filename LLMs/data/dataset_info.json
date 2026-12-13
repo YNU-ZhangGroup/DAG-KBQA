@@ -1,0 +1,18 @@
+{
+  "WebQSP_Freebase_NQ_train_DAG_SourceNodes": {
+    "file_name": "WebQSP_Freebase_NQ_train/train_multitask_mixed.json",
+    "columns": {"prompt": "instruction", "query": "input", "response": "output", "history": "history"}
+  },
+  "CWQ_Freebase_NQ_train_DAG_SourceNodes": {
+    "file_name": "CWQ_Freebase_NQ_train/train_multitask_mixed.json",
+    "columns": {"prompt": "instruction", "query": "input", "response": "output", "history": "history"}
+  },
+  "WebQSP_Freebase_NQ_test_SourceNodes": {
+    "file_name": "WebQSP_Freebase_NQ_test/examples_task1_source.json",
+    "columns": {"prompt": "instruction", "query": "input", "response": "output", "history": "history"}
+  },
+  "CWQ_Freebase_NQ_test_SourceNodes": {
+    "file_name": "CWQ_Freebase_NQ_test/examples_task1_source.json",
+    "columns": {"prompt": "instruction", "query": "input", "response": "output", "history": "history"}
+  }
+}
