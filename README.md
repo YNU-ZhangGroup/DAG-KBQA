@@ -2,7 +2,7 @@
 
 Official code for **DAG-KBQA: Generating and Retrieving Logical Forms for Knowledge Base Question Answering via Directed Acyclic Graph Topology**. Accepted at **AAAI 2027**.
 
-**[Extended version](https://arxiv.org/abs/2612.17493)**. The appendix is available **[here](Appendix/appendix.pdf)**.
+An extended version of our paper is available on arXiv: **[Extended version](https://arxiv.org/abs/2612.17493)**. A copy of the appendix is also provided in this repository: **[Appendix](Appendix/appendix.pdf)**.
 
 ## Overview
 
