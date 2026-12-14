@@ -2,7 +2,7 @@
 
 Official code for **DAG-KBQA: Generating and Retrieving Logical Forms for Knowledge Base Question Answering via Directed Acyclic Graph Topology**. Accepted at **AAAI 2027**.
 
-The paper has been submitted to arXiv and is awaiting moderation. The appendix is available: **[Appendix](Appendix/appendix.pdf)**.
+**[Extended version](https://arxiv.org/abs/2612.17493)**. The appendix is available **[here](Appendix/appendix.pdf)**.
 
 ## Overview
 
@@ -284,7 +284,17 @@ tail -f cwq_eval.log
 
 ## Citation
 
-The citation will be added once the proceedings or arXiv entry is available.
+```bibtex
+@article{li2026dagkbqa,
+  title={{DAG-KBQA}: Generating and Retrieving Logical Forms for Knowledge Base Question Answering via Directed Acyclic Graph Topology},
+  author={Li, Xiaopeng and Du, Kunpeng and Wang, Jishu and Zheng, Yuhang and Xie, Shaoheng and Zhang, Xuan},
+  journal={arXiv preprint arXiv:2612.17493},
+  year={2026},
+  url={https://arxiv.org/abs/2612.17493}
+}
+```
+
+This citation will be updated after the paper is published in the AAAI proceedings.
 
 ## Acknowledgements
 
